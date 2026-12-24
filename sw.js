@@ -1,7 +1,7 @@
 // 화면, 문장 자료를 폰에 저장해 두어 인터넷 없이도 열리게 한다.
 // 연결되면 새 파일을 먼저 받고(network-first), 4초 안에 안 오면 저장본을 쓴다(지하철처럼 신호가 약할 때 대비).
 // 고칠 때마다 이 번호와 index.html의 ?v= 번호를 함께 올린다. 주소가 달라져야 새 화면이 옛 파일과 섞이지 않는다.
-const V = "kumiki-v3";
+const V = "kumiki-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png",
   "./data.js", "./sounds.js", "./anki.js",
   "./vendor/sql-wasm.js", "./vendor/sql-wasm.wasm", "./vendor/jszip.min.js"];

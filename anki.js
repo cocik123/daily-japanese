@@ -7,7 +7,7 @@ const ankiFront = x => `<div style="font-size:26px;font-weight:700">${x.k}</div>
 const ankiBack = x => `<div style="font-size:30px;line-height:1.7">${inked(x.e, x.k)}</div><div style="font-size:13px;opacity:.7">${morae(x.e).map(roTo).join(" ")}</div>`
   + `<div>${x.e.map(([c, t], i) => `<span style="color:${INK[c]}">${x.m[i]} <small>${role(c, t)}</small></span>`).join(" / ")}</div><div>${x.k}</div>`
   + `<div style="text-align:left;margin:14px auto;max-width:560px;font-size:17px"><p>${x.b.map(([a, b]) => `${ruby(a)} <small>${b}</small>`).join(" → ")}</p>`
-  + `<p><b>${ruby(x.x[0])}</b> ${ruby(x.x[1])}</p><p><b>${ruby(x.gr[0])}</b> ${ruby(x.gr[1])}</p><p><b>${x.y[0]}</b> ${ruby(x.y[1])}</p>`
+  + `${[x.x, x.gr].map(([h, t, tag]) => `<p style="border-left:3px solid ${/예외|주의/.test(tag) ? "#c07a10" : "#808590"};padding-left:10px"><small>[${tag}]</small> <b>${ruby(h)}</b><br>${ruby(t)}</p>`).join("")}<p><b>${x.y[0]}</b> ${ruby(x.y[1])}</p>`
   + `<p>${[...new Map([...x.v, ...x.u, ...x.q].map(w => [w.j, w])).values()].map(w => `<b>${ruby(w.j)}</b> ${w.m}${w.h ? ` <small>${w.h}</small>` : ""}`).join("<br>")}</p>`
   + `<p>${x.r.map(r => `${inked(r.e, r.k)}<br><small>${morae(r.e).map(roTo).join(" ")}<br>${r.k}</small>`).join("<br>")}</p></div>`;
 const ANKI_MODEL = 1803000000332, ANKI_DECK = 1803000000331;
