@@ -1,5 +1,5 @@
 // 소리: 가나를 박(拍) 단위로 끊고, 소리가 달라지는 곳을 규칙으로 찾는다. 손으로 적은 표시는 없다.
-const ROMA = {}; 'あaいiうuえeおoかkaきkiくkuけkeこkoさsaしshiすsuせseそsoたtaちchiつtsuてteとtoなnaにniぬnuねneのnoはhaひhiふfuへheほhoまmaみmiむmuめmeもmoやyaゆyuよyoらraりriるruれreろroわwaをoんnがgaぎgiぐguげgeごgoざzaじjiずzuぜzeぞzoだdaぢjiづzuでdeどdoばbaびbiぶbuべbeぼboぱpaぴpiぷpuぺpeぽpo'.replace(/([ぁ-ん])([a-z]+)/g, (_, k, r) => { ROMA[k] = r; });
+const ROMA = {}; 'あaいiうuえeおoかkaきkiくkuけkeこkoさsaしshiすsuせseそsoたtaちchiつtsuてteとtoなnaにniぬnuねneのnoはhaひhiふfuへheほhoまmaみmiむmuめmeもmoやyaゆyuよyoらraりriるruれreろroわwaをoんnがgaぎgiぐguげgeごgoざzaじjiずzuぜzeぞzoだdaぢjiづzuでdeどdoばbaびbiぶbuべbeぼboぱpaぴpiぷpuぺpeぽpo'.replace(/([ぁ-ん])([a-z]+)/g, (_, k, r) => { ROMA[k] = r; }); Object.assign(ROMA, { ゃ: 'ya', ゅ: 'yu', ょ: 'yo' });
 const hira = t => t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 const SMALL = { ゃ: 'a', ゅ: 'u', ょ: 'o', ぃ: 'i', ぇ: 'e' };
 const roma = u => { const h = hira(u), v = SMALL[h[1]], b = ROMA[h[0]] || ''; return !v ? b : 'ぃぇ'.includes(h[1]) ? b.slice(0, -1) + v : /^(sh|ch|j)/.test(b) ? b.slice(0, -1) + v : b.slice(0, -1) + 'y' + v; };
@@ -34,6 +34,20 @@ const morae = e => {
   return out; };
 // 낱말 하나만 적을 때는 표시가 없으니 약해진 모음도 살려 적는다
 const romaji = t => morae([['', t]])[0].map(a => a.full || a.r).join('');
+// 덩어리 하나의 로마자. 조사는 띄어서 자리가 보이게 한다
+const roTo = row => row.map(a => a.part ? ` ${a.r} ` : a.full || a.r).join('').trim();
+// 조각 표시(-)가 없는 글에서 조사 は와, 이어 붙어도 장음이 아닌 곳(て|いる, の|お)을 찾아 끊는다
+const apart = t => t.replace(/(\]|これ|それ|あれ|[でにとのらンー])は(?![ぁ-ん]*\[)/g, '$1-は-').replace(/を/g, '-を-').replace(/([てで])(?=い)|の(?=お)|に(?=い)|が(?=あ)/g, '$&-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+// 글 속의 일본어마다 바로 밑에 로마자를 단다. 긴 말은 한자가 시작되는 곳에서 나눠 줄이 바뀔 수 있게 한다
+const TOKEN = /[おご]?[一-龯々〆ヶ]+\[[ぁ-んー]+\]|[ぁ-んァ-ヶー]/g, RUN = /(?:[一-龯々〆ヶ]+\[[ぁ-んー]+\]|[ぁ-んァ-ヶー])(?:[一-龯々〆ヶ]+\[[ぁ-んー]+\]|[ぁ-んァ-ヶー]|-)*/g, TAIL = new RegExp(`(${RUN.source})([가-힣’,.)、。？！…]{0,5})`, 'g');
+// 뒤에 붙은 우리말 조사나 문장 부호는 줄이 바뀔 때 떨어지지 않게 마지막 조각과 묶는다
+const yomi = t => t.replace(TAIL, (_, run, tail) => {
+  const units = morae([['', apart(run)]])[0], groups = [];
+  for (const k of run.match(TOKEN)) { const g = groups.at(-1); if (!g || k.includes('[')) groups.push(k); else groups[groups.length - 1] += k; }
+  let p = 0, end = 0;
+  return groups.map((g, i) => { const row = []; end += kana(g).length; while (units.length && p < end) { const a = units.shift(); p += a.k.length; row.push(a); }
+    const h = `<span class="y"><span lang="ja">${ruby(g)}</span><i lang="en">${roTo(row)}</i></span>`;
+    return tail && i == groups.length - 1 ? `<span class="nb">${h}${tail}</span>` : h; }).join(''); });
 // 소리 내는 법. 표시|이름|방법과 이유|보기(글=뜻, ;로 나눔)|이 문장에서 찾는 법
 const SOUND = [
   ['ー', '길게(장음)', '앞 모음을 한 박 더 끌어요. 우리말은 길이로 뜻을 가르지 않아서 짧게 끊기 쉬운데, 일본어는 길이가 다르면 다른 말이 돼요.', 'おばさん=아주머니;おばあさん=할머니', a => a.mark == '길게'],

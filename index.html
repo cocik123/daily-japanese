@@ -21,6 +21,8 @@ main{max-width:600px;margin:auto;padding:8px 14px calc(105px + env(safe-area-ins
 h1{font-size:19px;margin:0;line-height:1.3}h2{font-size:17px;margin:20px 0 4px}
 p{margin:4px 0}p:empty{display:none}small{font-size:14px;color:var(--sub)}
 button{font:inherit;font-weight:500;color:inherit;min-height:44px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--line);padding:6px 12px;cursor:pointer}
+/* 일본어마다 바로 밑에 아주 작은 로마자 */
+.y{display:inline-grid;justify-items:center;line-height:1.3}.y i,.ro{font:400 9.5px/1.1 system-ui,sans-serif;letter-spacing:0;color:var(--sub);white-space:nowrap}.ro{display:block}.nb{white-space:nowrap}.noro :is(.y i,.ro){display:none}
 /* 회색 바탕은 누르면 소리가 나는 곳에만 쓴다 */
 :is([data-say],[data-play],[data-mine],[data-try]){background:var(--soft);box-shadow:none}:is([data-say],[data-play],[data-mine],[data-try]):active{background:var(--line)}
 :is(button,textarea,input,summary):focus-visible{outline:3px solid var(--s);outline-offset:2px}
@@ -38,7 +40,7 @@ button:disabled{opacity:.35}
 .beat .w{display:flex;gap:1px;max-width:100%;flex-wrap:wrap}.beat .m{display:grid;justify-items:center;align-content:start;min-width:1.15em;white-space:nowrap}.beat .two{min-width:2.3em}.beat .weak{color:var(--sub)}
 .beat .m::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--v);margin-bottom:1px}.beat .two::before{box-shadow:14px 0 var(--v);margin-right:14px}.beat .weak::before{opacity:.4}
 .beat i{font:400 12px/1.15 system-ui,sans-serif;color:var(--sub)}.beat small{font-size:10.5px;line-height:1.2;color:var(--s)}
-.build{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 7px;margin:0 0 .5em}.build>div{display:flex;gap:7px}.build span{display:grid;line-height:1.25}.build small{line-height:1.25}.build i{font-style:normal;color:var(--sub);align-self:center}.build>:last-child b{color:var(--v)}
+.build{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 7px;margin:0 0 .5em}.build>div{display:flex;gap:7px}.build div>span{display:grid;line-height:1.25}.build small{line-height:1.25}.build i{font-style:normal;color:var(--sub);align-self:center}.build>:last-child b{color:var(--v)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.pick button{min-height:40px;font-size:19px;padding:2px;font-weight:400;position:relative}.join{border-bottom:1px solid var(--line);padding-bottom:.5em}
 #panel{line-height:1.4}#panel .line{padding:.35em 0}#panel .line[data-say]{padding:.35em 12px}#panel .line b{font-size:1.12em}#panel .gloss{font-size:.94em}#panel .line>small{font-size:.86em}#panel p{margin:0 0 .4em}#panel p small{font-size:.875em}#panel p .ko{font-size:1.18em}#panel .word{padding:2px 0;font-size:1em}#panel .word b{display:inline;font-size:1.06em;margin-right:4px}#panel .word button{min-height:38px;font-size:.94em}#panel .word p{margin:0}.how{margin:4px 0}.tabs .set,.set{flex:0 0 auto;min-height:34px;align-self:center;padding:2px 8px;font-size:14px;white-space:nowrap;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px}.tabs button{font-size:15px;white-space:nowrap}
 dialog{border:0;border-radius:16px;padding:14px;width:min(320px,calc(100% - 28px));background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 12px 40px #0006}dialog::backdrop{background:#0005}.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}.rates button{padding:4px}.ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:2px}.ex b{margin-right:auto}.ex button{min-height:36px;padding:2px 9px;font-weight:400}
@@ -74,9 +76,9 @@ nav div{max-width:580px;margin:auto;display:flex;gap:4px}nav button{box-shadow:n
 <main id="app"></main>
 <dialog id="sheet" aria-label="배속과 로마자"></dialog>
 <nav aria-label="메뉴"><div><button id="t-feed">이어서</button><button id="t-words">단어</button><button id="t-all">전체</button><button id="t-anki">Anki</button><button id="t-help">도움말</button></div></nav>
-<script src="data.js?v=1"></script>
-<script src="sounds.js?v=1"></script>
-<script src="anki.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="sounds.js?v=2"></script>
+<script src="anki.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -105,11 +107,11 @@ const say=t=>`data-say="${esc(spoken(t))}"`;
 // 읽기가 여럿이라 음성이 자주 틀리는 한자는 가나로 읽힌다. 나머지는 한자 그대로 주어야 높낮이가 자연스럽다
 const RISK=/^(辛|家|後|何|明日|今日|開|君)$/,spoken=t=>t.replace(RUBY,(_,k,y)=>RISK.test(k)?y:k).replace(/-/g,'');
 const beat=x=>`<button class="beat" id="beat" data-play lang="ja" aria-label="문장 전체 듣기">${morae(x.e).map(w=>`<span class="w">${w.map(a=>`<span class="m${a.n>1?' two':''}${a.mark=='약하게'?' weak':''}">${a.k}${S.ro?`<i lang="en">${a.r}</i>`:''}${a.mark?`<small lang="ko">${a.mark}</small>`:''}</span>`).join('')}</span>`).join('')}</button>`;
-const exs=o=>o.ex.map(([w,t])=>`<button ${say(w)}><span lang="ja">${ruby(w)}</span> <small>${t}</small></button>`).join('');
-const symbol=o=>`<details><summary><b lang="${o.s=='약'?'ko':'ja'}">${o.s}</b>${o.name}</summary><p>${o.how}</p>${exs(o)}</details>`;
+const exs=o=>o.ex.map(([w,t])=>`<button ${say(w)}><span lang="ja">${yomi(w)}</span> <small>${t}</small></button>`).join('');
+const symbol=o=>`<details><summary><b lang="${o.s=='약'?'ko':'ja'}">${o.s}</b>${yomi(o.name)}</summary><p>${yomi(o.how)}</p>${exs(o)}</details>`;
 // 이 문장에 나오는 소리만 골라 하나씩 눌러 읽는 법을 본다.
 let sym='';
-const how=(x,c)=>{const o=SOUND.find(o=>o.s==c),here=[...new Set(morae(x.e).flat().filter(o.is).map(a=>a.k))];return`<div class="ex"><b>${o.name} <small>이 문장: <span lang="ja">${here.join('・')}</span></small></b>${exs(o)}</div>${o.how}`};
+const how=(x,c)=>{const o=SOUND.find(o=>o.s==c),here=[...new Set(morae(x.e).flat().filter(o.is).map(a=>a.k))];return`<div class="ex"><b>${yomi(o.name)} <small>이 문장: <span lang="ja">${yomi(here.join('・'))}</span></small></b>${exs(o)}</div>${yomi(o.how)}`};
 const spelling=x=>{const all=morae(x.e).flat(),hard=SOUND.filter(o=>all.some(o.is));
  if(!hard.some(o=>o.s==sym))sym=hard[0].s;
  return`<div id="spell"><div class="pick">${hard.map(o=>`<button data-sym="${o.s}" lang="${o.s=='약'?'ko':'ja'}" aria-pressed="${o.s==sym}" aria-label="${o.name}">${o.s}</button>`).join('')}</div>
@@ -123,7 +125,7 @@ const gloss=y=>y.m.map((t,i)=>`<span class="${y.e[i][0]}">${t}</span>`).join(' /
 // 조사는 밑줄로 떼어 보여 준다. 말끝(よ, た)은 서술어 색에 묶어 둔다
 const piece=(c,t)=>{const i=t.lastIndexOf('-');return i>0&&'tsop'.includes(c)&&/^(は|が|も|を|に|で|と|へ|から|まで|でも)、?$/.test(t.slice(i+1))?ruby(t.slice(0,i).replace(/-/g,''))+`<u>${t.slice(i+1).replace('、','')}</u>${t.endsWith('、')?'、':''}`:ruby(t.replace(/-/g,''))};
 const mark=(y,i)=>i==y.e.length-1&&endOf(y.k)!='。'?endOf(y.k):'';
-const tagged=y=>`<span class="tagged">${y.e.map(([c,t],i)=>`<span class="${c}"><b lang="ja">${piece(c,t)}${mark(y,i)}</b><small>${role(c,t)}</small></span>`).join('')}</span>`;
+const tagged=y=>{const ro=morae(y.e).map(roTo);return`<span class="tagged">${y.e.map(([c,t],i)=>`<span class="${c}"><b lang="ja">${piece(c,t)}${mark(y,i)}</b><i class="ro" lang="en">${ro[i]}</i><small>${role(c,t)}</small></span>`).join('')}</span>`};
 const line=y=>`<button class="line" ${say(join(y.e,y.k))}>${tagged(y)}<span class="gloss">${gloss(y)}</span><small>${y.k}</small></button>`;
 const ROLES=[['t','화제','~은/는. 지금부터 무엇을 이야기할지 먼저 깔아요.'],['s','주어','~이/가. 새로 알려 주거나 콕 집는 주인공이에요.'],['o','목적어','~을/를. 동작이 훑고 지나가는 대상이에요.'],['p','자리·상대','に, で, から, まで, と. 닿는 점, 무대, 출발점, 끝점, 함께하는 상대예요.'],['a','부사','언제, 얼마나, 어떻게. 빼도 뼈대는 남아요.'],['v','서술어','한다, 어떻다, 무엇이다. 늘 맨 끝에 오고, 과거·부정·말투가 모두 여기에 붙어요.'],['l','잇는 말','~니까, ~지만, ~면. 앞 문장을 뒤 문장에 걸어요.'],['e','감탄·부름','뼈대 밖에서 덧붙는 말이에요.']];
 const swap=(r,i)=>`<div data-swap="${i}"><button class="line" data-show="${i}" aria-expanded="false"><span class="gloss">${gloss(r)}</span><small>${r.k}</small></button></div>`;
@@ -133,21 +135,21 @@ const chunks=x=>`<div class="hero" id="hero">${x.e.map(([c,t],i)=>`<div class="$
 let pane=0;
 const PANES=['뜯어보기','소리','대화','응용'];
 const panel=x=>pane==0?`<p><b class="ko">${x.k}</b> <small>${x.w}</small></p>
-<div class="build">${x.b.map(([a,b],i)=>`<div>${i?'<i>→</i>':''}<span><b lang="ja">${ruby(a)}</b><small>${b}</small></span></div>`).join('')}</div>
-<p><b>${ruby(x.x[0])}</b><br>${ruby(x.x[1])}</p><p><b>${ruby(x.gr[0])}</b><br>${ruby(x.gr[1])}</p><div>${x.v.map(w=>wordRow(w)).join('')}</div>`
+<div class="build">${x.b.map(([a,b],i)=>`<div>${i?'<i>→</i>':''}<span><b>${yomi(a)}</b><small>${b}</small></span></div>`).join('')}</div>
+<p><b>${yomi(x.x[0])}</b><br>${yomi(x.x[1])}</p><p><b>${yomi(x.gr[0])}</b><br>${yomi(x.gr[1])}</p><div>${x.v.map(w=>wordRow(w)).join('')}</div>`
 :pane==1?spelling(x)
-:pane==2?`${x.d.first?line(x.d)+line(x):line(x)+line(x.d)}<button class="line" ${say(x.y[1])}><small>${x.y[0]}로 바꾸면</small><b lang="ja">${ruby(x.y[1])}</b></button><div>${x.u.map(w=>wordRow(w)).join('')}</div>`
+:pane==2?`${x.d.first?line(x.d)+line(x):line(x)+line(x.d)}<button class="line" ${say(x.y[1])}><small>${x.y[0]}로 바꾸면</small><b>${yomi(x.y[1])}</b></button><div>${x.u.map(w=>wordRow(w)).join('')}</div>`
 :`${x.r.map(swap).join('')}<div class="mine"><textarea id="mine" aria-label="내 문장" lang="ja" maxlength="300" placeholder="내 문장을 일본어로">${esc(S.m[x.id]||'')}</textarea><button data-mine>듣기</button></div>`;
 const tabs=x=>`<div class="tabs">${PANES.map((t,i)=>`<button data-pane="${i}" aria-pressed="${pane==i}">${t}</button>`).join('')}${setBtn()}</div><div id="panel">${panel(x)}</div>`;
 const detail=x=>`${beat(x)}${msg}${tabs(x)}`;
 // 도움말은 모두 여기에 모은다. 공부 화면에는 그 문장에 관한 말만 둔다
 const help=()=>`<h1>도움말</h1><div class="help">
 <details><summary>문장 보는 순서</summary><p>1. 맨 위 문장을 왼쪽부터 읽으며 바로 아래 뜻을 붙이세요. 우리말과 순서가 같아서 뒤집을 일이 없어요. 대신 밑줄 친 조사와 맨 끝 서술어를 눈여겨보세요. 두 말이 어긋나는 곳은 거의 거기예요.</p><p>2. 회색 칸을 누르면 거기에 적힌 말이 들려요. 회색이 아닌 곳은 소리가 나지 않아요.</p><p>3. 발음 줄의 점에 맞춰 손가락으로 박자를 치며 따라 말한 뒤, 뜯어보기에서 완전한 뜻과 맞춰 보세요.</p><p>4. ‘응용’에서는 먼저 일본어로 말해 본 뒤 우리말을 눌러 답을 보세요. 스스로 떠올린 말이 오래 남아요.</p><p>5. ‘익혔어요’를 누른 문장은 얼마 뒤 새 문장 사이에 다시 나와요. 잊을 때쯤 떠올려야 기억이 단단해져요.</p></details>
-<details><summary>색과 성분 읽는 법</summary><p>일본어는 우리말처럼 조사가 역할을 알려 줘요. 그 역할마다 색을 달리하고 조사에 밑줄을 그었어요. 편한 말에서는 조사가 빠지기도 하는데, 그때도 색을 보면 역할을 알 수 있어요.</p><div class="key">${ROLES.map(([c,n,d])=>`<b class="${c}">${n}</b><span>${d}</span>`).join('')}</div></details>
+<details><summary>색과 성분 읽는 법</summary><p>일본어는 우리말처럼 조사가 역할을 알려 줘요. 그 역할마다 색을 달리하고 조사에 밑줄을 그었어요. 편한 말에서는 조사가 빠지기도 하는데, 그때도 색을 보면 역할을 알 수 있어요.</p><div class="key">${ROLES.map(([c,n,d])=>`<b class="${c}">${n}</b><span>${yomi(d)}</span>`).join('')}</div></details>
 <details><summary>서술어 조립 읽는 법</summary><p>뜯어보기의 화살표 줄은 사전에 나오는 모양에서 이 문장의 말끝까지 한 단계씩 붙여 가는 과정이에요.</p><p>일본어 회화는 서술어 끝에서 거의 다 정해져요. 과거인지, 부탁인지, 추측인지, 얼마나 친한지가 모두 끝에 달리기 때문이에요. 조립 순서를 알면 처음 듣는 긴 말끝도 뒤에서부터 풀 수 있어요.</p></details>
 <details><summary>편한 말과 존댓말</summary><p>문장은 대부분 친한 사이에 쓰는 편한 말이에요. ‘대화’ 칸 아래쪽에 말투를 바꾼 문장이 있어요. 처음 보는 사람이나 가게에서는 존댓말을 쓰세요.</p></details>
-<details><summary>묶음마다 배우는 것</summary>${G.map(([g,d])=>`<p><b>${g}</b><br>${d}</p>`).join('')}</details>
-<details><summary>발음 줄 읽는 법</summary><p><b>빨간 점 하나가 한 박</b>이에요. 일본어는 점마다 같은 시간을 써요. 작은 っ와 ん도 한 박을 꽉 채우고, 길게 끄는 소리는 점이 둘이에요. 우리말에는 이 규칙이 없어서 박자를 놓치기 쉬워요.</p><p><b>길게</b>는 앞 모음을 끌라는 표시, <b>멈춤</b>은 숨을 막고 기다리라는 표시, <b>ㅁ·ㄴ·ㅇ받침과 콧소리</b>는 ん이 실제로 나는 소리예요.</p><p><b>약하게</b>는 모음이 거의 사라지는 곳이에요. 로마자에서도 그 모음을 뺐어요. 말하는 사람과 빠르기에 따라 들리기도 해요.</p><p>말의 높낮이는 표시하지 않았어요. 회색 칸을 눌러 듣고 흉내 내면서 익히세요.</p></details>
+<details><summary>묶음마다 배우는 것</summary>${G.map(([g,d])=>`<p><b>${yomi(g)}</b><br>${yomi(d)}</p>`).join('')}</details>
+<details><summary>발음 줄 읽는 법</summary><p><b>빨간 점 하나가 한 박</b>이에요. 일본어는 점마다 같은 시간을 써요. 작은 ${yomi('っ와 ん도')} 한 박을 꽉 채우고, 길게 끄는 소리는 점이 둘이에요. 우리말에는 이 규칙이 없어서 박자를 놓치기 쉬워요.</p><p><b>길게</b>는 앞 모음을 끌라는 표시, <b>멈춤</b>은 숨을 막고 기다리라는 표시, <b>ㅁ·ㄴ·ㅇ받침과 콧소리</b>는 ${yomi('ん이')} 실제로 나는 소리예요.</p><p><b>약하게</b>는 모음이 거의 사라지는 곳이에요. 로마자에서도 그 모음을 뺐어요. 말하는 사람과 빠르기에 따라 들리기도 해요.</p><p>말의 높낮이는 표시하지 않았어요. 회색 칸을 눌러 듣고 흉내 내면서 익히세요.</p></details>
 <details><summary>소리 내는 법</summary><p>우리말에 없거나 다르게 나는 소리만 모았어요. 두 말이 있으면 번갈아 들으며 차이를 찾아보세요.</p><div class="syms">${SOUND.map(symbol).join('')}</div></details>
 <details><summary>듣기, 배속, 로마자</summary><p>음성은 기기에 든 것을 써요. 일본어 음성이 없으면 기기의 음성 설정에서 추가할 수 있어요.</p><p>‘1×’라고 적힌 작은 버튼을 누르면 빠르기와 로마자를 고르는 창이 떠요. 1×가 음성의 원래 빠르기예요. 가나가 익숙해지면 로마자를 숨겨 보세요. 눈이 쉬운 쪽으로 먼저 가서 가나가 늘지 않기 때문이에요.</p></details>
 <details><summary>Anki로 가져오기</summary><p>앞면은 우리말과 쓰는 때, 뒷면은 색으로 나눈 일본어 문장, 조립, 표현, 문법, 단어예요. 뒷면이 나오면 일본어로 읽어 줘요.</p><p>1. Anki 탭에서 <b>.apkg</b> 파일을 저장해요.</p><p>2. 저장된 파일을 열어 Anki를 골라요. 안 열리면 Anki의 가져오기에서 골라요.</p><p>3. ‘Kumiki’ 덱이 저절로 생기고 카드가 들어가요.</p><p>문장마다 고정된 번호가 있어서, 다시 가져와도 새 카드가 생기지 않고 하던 복습 일정도 그대로예요. AnkiDroid는 2.17부터 문장을 읽어 줘요.</p></details>
@@ -161,7 +163,7 @@ const squeeze=()=>{const p=$('panel');app.className='';if(!p)return;p.style.font
 const nav=()=>{for(const v of TABS){const b=$('t-'+v);v==view||(view=='card'&&v=='all')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}};
 const learned=()=>{const m=new Map();for(const x of K)if(known(x))for(const w of[...x.v,...x.u,...x.q])m.set(w.j,w);return[...m.values()].reverse()};
 const cur=()=>card().x,secret=()=>{const f=card();return!!f.r&&!f.done&&!f.open};// secret: 아직 답을 보지 않은 복습
-const draw=()=>{nav();
+const draw=()=>{nav();document.body.classList.toggle('noro',!S.ro);
  if(view=='feed'||view=='card'){const f=card(),x=f.x,ask=f.r&&!f.done,ear=ask&&S.p[x.id].b%2==1;// 말하기와 듣기를 번갈아 묻는다
   app.innerHTML=(secret()?`<h1>${ear?'듣고 뜻 맞히기':'일본어로 말하기'}</h1>${ear?'':`<p class="ko" style="font-size:26px;margin-top:12px">${x.k}</p><p><small>${x.w}</small></p>`}${ear?`<div class="row"><button data-play>듣기</button>${setBtn()}</div>`:''}${msg}`:chunks(x)+detail(x))
   +`<div class="act"><div><button data-go="-1" aria-label="이전" ${(view=='card'?at:fi)?'':'disabled'}>‹</button>${secret()?'<button class="go" data-open>답 보기</button>':ask?'<button data-ans="0">몰랐어요</button><button class="go" data-ans="1">기억났어요</button>':f.r?'':known(x)?'<button data-undo>익힘 취소</button>':'<button class="go" data-learn>익혔어요</button>'}<button data-go="1" aria-label="다음" ${f.r?'style="margin-left:auto"':''} ${view=='feed'||at<list.length-1?'':'disabled'}>›</button></div></div>`}
