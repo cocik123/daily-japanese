@@ -80,9 +80,9 @@ nav div{max-width:580px;margin:auto;display:flex;gap:4px}nav button{box-shadow:n
 <main id="app"></main>
 <dialog id="sheet" aria-label="배속과 읽기 표시"></dialog>
 <nav aria-label="메뉴"><div><button id="t-feed">이어서</button><button id="t-words">단어</button><button id="t-all">전체</button><button id="t-anki">Anki</button><button id="t-help">도움말</button></div></nav>
-<script src="data.js?v=5"></script>
-<script src="sounds.js?v=5"></script>
-<script src="anki.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="sounds.js?v=6"></script>
+<script src="anki.js?v=6"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
