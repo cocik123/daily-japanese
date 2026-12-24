@@ -1,5 +1,5 @@
 // 자료 검사: node check.js (소리 분석까지 보려면 node check.js 소리)
-const fs = require('fs'); const { K, G, SOUND, NAME, RAW, plain, kana, morae, romaji, join, yomi } = new Function(['data', 'sounds'].map(f => fs.readFileSync(__dirname + `/${f}.js`, 'utf8')).join('\n') + ';return {K,G,SOUND,NAME,RAW,plain,kana,morae,romaji,join,yomi}')();
+const fs = require('fs'); const { K, G, SOUND, NAME, RAW, plain, kana, morae, reading, join, yomi } = new Function(['data', 'sounds'].map(f => fs.readFileSync(__dirname + `/${f}.js`, 'utf8')).join('\n') + ';return {K,G,SOUND,NAME,RAW,plain,kana,morae,reading,join,yomi}')();
 let bad = 0; const err = (x, m) => { bad++; console.log(x.id, m); }, ids = new Set(), mean = new Map();
 const HAN = /[一-龯々]/g;
 // 불규칙하게 바뀌어 글자만으로는 찾을 수 없는 말
@@ -18,7 +18,7 @@ for (const x of K) {
     for (const w of ws) { const p = plain(w.j), han = p.match(HAN);
       if (!w.m) err(x, '단어 뜻 ' + w.j);
       if (!(han ? han.every(c => s.includes(c)) : sk.includes(kana(w.j).slice(0, Math.max(1, p.length - 1))) || (FORM[p] && sk.includes(FORM[p])))) err(x, `문장에 없는 단어 ${p}: ${s}`);
-      const m = JSON.stringify(w); if (mean.has(w.j) && mean.get(w.j) != m) err(x, '같은 단어, 다른 풀이 ' + w.j); mean.set(w.j, m); if (/undefined/.test(romaji(w.j))) err(x, w.j); } } }
+      const m = JSON.stringify(w); if (mean.has(w.j) && mean.get(w.j) != m) err(x, '같은 단어, 다른 풀이 ' + w.j); mean.set(w.j, m); if (/undefined/.test(reading(w.j))) err(x, w.j); } } }
 // 읽기를 빠뜨린 한자: 조립, 말투, 문장, 단어에서는 모든 한자에 읽기가 있어야 한다
 for (const l of RAW.split('\n')) if ('eybrdvuqxgw#'.includes(l[0]) && l) { const t = l.replace(/[一-龯々]+\[[ぁ-ん]+\]/g, ''); if (/[一-龯々]/.test(t)) { bad++; console.log('읽기 없는 한자', l); } }
 for (const [m, k, r] of RAW.matchAll(/([一-龯々]+)\[([^\]]*)\]/g)) { if (!/^[ぁ-ん]+$/.test(r)) { bad++; console.log('읽기', m); } }
