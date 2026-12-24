@@ -26,7 +26,7 @@ button{font:inherit;font-weight:500;color:inherit;min-height:44px;border:0;borde
 /* 설명 칸: 이름표와 옆줄로 종류를 나눈다 */
 .tip{border-left:3px solid var(--line);padding-left:10px;margin:.65em 0}.tip h3{font-size:1.1em;line-height:1.35;margin:0}#panel .tip p{margin:.1em 0 0}
 .tg{display:inline-block;margin-right:7px;vertical-align:1px;font-size:12px;line-height:1.5;font-weight:700;padding:0 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--sub);color:var(--sub)}.warn{border-color:var(--p)}.warn .tg{background:var(--p);color:var(--bg);box-shadow:none}
-.tight .tip{margin:.4em 0}.tiny .tip{margin:.25em 0}
+.tight .tip{margin:.4em 0}.tiny .tip{margin:.12em 0}.tiny .build{margin-bottom:.2em}.tiny .tabs{margin-bottom:2px}
 /* 회색 바탕은 누르면 소리가 나는 곳에만 쓴다 */
 :is([data-say],[data-play],[data-mine],[data-try]){background:var(--soft);box-shadow:none}:is([data-say],[data-play],[data-mine],[data-try]):active{background:var(--line)}
 :is(button,textarea,input,summary):focus-visible{outline:3px solid var(--s);outline-offset:2px}
@@ -80,9 +80,9 @@ nav div{max-width:580px;margin:auto;display:flex;gap:4px}nav button{box-shadow:n
 <main id="app"></main>
 <dialog id="sheet" aria-label="배속과 읽기 표시"></dialog>
 <nav aria-label="메뉴"><div><button id="t-feed">이어서</button><button id="t-words">단어</button><button id="t-all">전체</button><button id="t-anki">Anki</button><button id="t-help">도움말</button></div></nav>
-<script src="data.js?v=6"></script>
-<script src="sounds.js?v=6"></script>
-<script src="anki.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="sounds.js?v=7"></script>
+<script src="anki.js?v=7"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -109,8 +109,6 @@ const step=n=>{if(view=='card'){if(list[at+n]){at+=n;show()}return}if(view!='fee
  if(fi+n==feed.length){S.c=feed[fi]?.r?0:(S.c||0)+1;local();const f=pick();if(!f)return;feed.push(f)}fi+=n;show()};
 
 const say=t=>`data-say="${esc(spoken(t))}"`;
-// 읽기가 여럿이라 음성이 자주 틀리는 한자는 가나로 읽힌다. 나머지는 한자 그대로 주어야 높낮이가 자연스럽다
-const RISK=/^(辛|家|後|何|明日|今日|開|君)$/,spoken=t=>t.replace(RUBY,(_,k,y)=>RISK.test(k)?y:k).replace(/-/g,'');
 const beat=x=>`<button class="beat" id="beat" data-play lang="ja" aria-label="문장 전체 듣기">${morae(x.e).map(w=>`<span class="w">${w.map(a=>`<span class="m${a.n>1?' two':''}${a.mark=='약하게'?' weak':''}">${a.k}${S.yo!='no'?`<i lang="${READ}">${READ=='ko'?hangul(a):a.r}</i>`:''}${a.mark?`<small lang="ko">${a.mark}</small>`:''}</span>`).join('')}</span>`).join('')}</button>`;
 const exs=o=>o.ex.map(([w,t])=>`<button ${say(w)}><span lang="ja">${yomi(w)}</span> <small>${t}</small></button>`).join('');
 const symbol=o=>`<details><summary><b lang="${o.s=='약'?'ko':'ja'}">${o.s}</b>${yomi(o.name)}</summary><p>${yomi(o.how)}</p>${exs(o)}</details>`;
@@ -238,7 +236,7 @@ $('sheet').addEventListener('click',e=>{const box=$('sheet'),b=e.target.closest(
  if('try'in d){const x=view=='feed'||view=='card'?cur():0;return speak(x?spoken(join(x.e,x.k)):spoken(learned()[0]?.j||'こんにちは'))}
  stopAll();if(d.ro){S.yo=d.ro;draw();fit()}else{S.rate=+d.rate;app.querySelector('[data-set]').outerHTML=setBtn()}local();box.innerHTML=sheet();box.querySelector(d.ro?`[data-ro="${d.ro}"]`:`[data-rate="${d.rate}"]`).focus();});
 for(const v of TABS)$('t-'+v).onclick=()=>{view=v;am='';if(v=='anki')ready().catch(()=>{});show()};
-addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});
+addEventListener('keydown',e=>{if($('sheet').open||e.target.matches('textarea,input'))return;if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});
 let sx=null,sy=0;
 app.addEventListener('touchstart',e=>{const o=e.target.closest('.hero');sx=o?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 app.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],x=t.clientX-sx;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(t.clientY-sy))go(x<0?1:-1);sx=null});

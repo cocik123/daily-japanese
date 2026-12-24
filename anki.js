@@ -44,7 +44,7 @@ CREATE INDEX ix_cards_nid on cards(nid);CREATE INDEX ix_cards_sched on cards(did
 
   list.forEach((x, i) => {
     const id = ANKI_DECK + hash(x.id);       // 노트 번호도 문장마다 고정
-    db.run("INSERT INTO notes VALUES(?,?,?,?,-1,'',?,?,0,0,'')", [id, "kumiki-" + x.id, ANKI_MODEL, sec, [ankiFront(x), plain(join(x.e, x.k)), ankiBack(x)].join("\x1f"), x.k]);
+    db.run("INSERT INTO notes VALUES(?,?,?,?,-1,'',?,?,0,0,'')", [id, "kumiki-" + x.id, ANKI_MODEL, sec, [ankiFront(x), spoken(join(x.e, x.k)), ankiBack(x)].join("\x1f"), x.k]);
     db.run("INSERT INTO cards VALUES(?,?,?,0,?,-1,0,0,?,0,0,0,0,0,0,0,0,'')", [id, id, ANKI_DECK, sec, i + 1]);
   });
   zip.file("collection.anki2", db.export()); db.close();
