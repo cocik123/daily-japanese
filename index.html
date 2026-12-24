@@ -22,7 +22,7 @@ h1{font-size:19px;margin:0;line-height:1.3}h2{font-size:17px;margin:20px 0 4px}
 p{margin:4px 0}p:empty{display:none}small{font-size:14px;color:var(--sub)}
 button{font:inherit;font-weight:500;color:inherit;min-height:44px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--line);padding:6px 12px;cursor:pointer}
 /* 일본어마다 바로 밑에 아주 작은 읽기(한글이나 로마자) */
-.y{display:inline-grid;justify-items:center;line-height:1.3}.y i,.ro{font:400 9.5px/1.1 system-ui,sans-serif;letter-spacing:0;color:var(--sub);white-space:nowrap}.ro{display:block}.nb{white-space:nowrap}.noro :is(.y i,.ro){display:none}
+.y{display:inline-grid;justify-items:center;line-height:1.3}.y i,.ro{font:400 9.5px/1.1 system-ui,sans-serif;letter-spacing:0;color:var(--sub);white-space:nowrap}.ro{display:block}.word .y i{font-size:8px;line-height:1}.word .y{line-height:1.2}.nb{white-space:nowrap}.noro :is(.y i,.ro){display:none}
 /* 설명 칸: 이름표와 옆줄로 종류를 나눈다 */
 .tip{border-left:3px solid var(--line);padding-left:10px;margin:.65em 0}.tip h3{font-size:1.1em;line-height:1.35;margin:0}#panel .tip p{margin:.1em 0 0}
 .tg{display:inline-block;margin-right:7px;vertical-align:1px;font-size:12px;line-height:1.5;font-weight:700;padding:0 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--sub);color:var(--sub)}.warn{border-color:var(--p)}.warn .tg{background:var(--p);color:var(--bg);box-shadow:none}
@@ -80,9 +80,9 @@ nav div{max-width:580px;margin:auto;display:flex;gap:4px}nav button{box-shadow:n
 <main id="app"></main>
 <dialog id="sheet" aria-label="배속과 읽기 표시"></dialog>
 <nav aria-label="메뉴"><div><button id="t-feed">이어서</button><button id="t-words">단어</button><button id="t-all">전체</button><button id="t-anki">Anki</button><button id="t-help">도움말</button></div></nav>
-<script src="data.js?v=4"></script>
-<script src="sounds.js?v=4"></script>
-<script src="anki.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="sounds.js?v=5"></script>
+<script src="anki.js?v=5"></script>
 <script>{
 const $=i=>document.getElementById(i),app=$('app'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -125,7 +125,7 @@ const spelling=x=>{const all=morae(x.e).flat(),hard=SOUND.filter(o=>all.some(o.i
 const setBtn=()=>`<button class="set" data-set aria-haspopup="dialog" aria-label="배속과 읽기 표시 바꾸기. 지금 ${S.rate}배">${S.rate}×</button>`;
 const sheet=()=>`<p><b>배속</b></p><div class="rates">${SPEED.map(r=>`<button data-rate="${r}" aria-pressed="${S.rate==r}">${r}×</button>`).join('')}</div><p><b>일본어 밑의 읽기</b></p><div class="row">${[['ko','한글'],['en','로마자'],['no','숨기기']].map(([v,t])=>`<button data-ro="${v}" aria-pressed="${S.yo==v}">${t}</button>`).join('')}</div><div class="row"><button data-try>들어 보기</button><button data-close>닫기</button></div>`;
 const msg='<p role="status" id="msg"></p>';
-const wordRow=(w,h)=>`<div class="word"><div><b lang="ja">${ruby(w.j)}</b> ${h?`<button data-peek="${w.m}">뜻 보기</button>`:`<span>${w.m}</span>`}${w.h?` <small>${w.h}</small>`:''}</div><p><button ${say(w.j)} aria-label="${plain(w.j)} 듣기">${S.yo!='no'?`<span lang="${READ}">${reading(w.j)}</span>`:'듣기'}</button></p></div>`;
+const wordRow=(w,h)=>`<div class="word"><div><b>${yomi(w.j)}</b> ${h?`<button data-peek="${w.m}">뜻 보기</button>`:`<span>${w.m}</span>`}${w.h?` <small>${w.h}</small>`:''}</div><p><button ${say(w.j)} aria-label="${plain(w.j)} 듣기">듣기</button></p></div>`;
 const gloss=y=>y.m.map((t,i)=>`<span class="${y.e[i][0]}">${t}</span>`).join(' / ');
 // 조사는 밑줄로 떼어 보여 준다. 말끝(よ, た)은 서술어 색에 묶어 둔다
 const piece=(c,t)=>{const i=t.lastIndexOf('-');return i>0&&'tsop'.includes(c)&&/^(は|が|も|を|に|で|と|へ|から|まで|でも)、?$/.test(t.slice(i+1))?ruby(t.slice(0,i).replace(/-/g,''))+`<u>${t.slice(i+1).replace('、','')}</u>${t.endsWith('、')?'、':''}`:ruby(t.replace(/-/g,''))};
