@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kumiki</title>
+<meta name="description" content="일본어 문장을 조사와 말끝으로 풀어 익히고 내 말로 바꿔 보는 앱">
+<meta name="theme-color" content="#15171c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kumiki">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#15171c,#f1f3f7);--sub:light-dark(#565c68,#b3b9c5);--line:light-dark(#d5d9e0,#363b46);--soft:light-dark(#f0f2f5,#22262f);
+--s:light-dark(#1a5fb4,#6db3ff);--v:light-dark(#c4261d,#ff7b7b);--o:light-dark(#08703f,#5fd08a);--c:light-dark(#7a35b0,#c79bff);--p:light-dark(#9a4d00,#ffb454);--a:light-dark(#006b72,#4fd6d0);--t:light-dark(#b3267a,#ff9ad5);--l:light-dark(#725c00,#f2e26b);--e:light-dark(#5c6270,#b4b8c2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:600px;margin:auto;padding:8px 14px calc(105px + env(safe-area-inset-bottom,0px))}
+[lang=ja]{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif}rt{font-size:.5em;font-weight:400;letter-spacing:0}ruby{ruby-align:center}
+/* 조사는 조각을 맞물리는 자리라서 밑줄로 구분한다 */
+.hero u,.tagged u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.tagged u{text-decoration-thickness:1.5px;text-underline-offset:2px}
+h1{font-size:19px;margin:0;line-height:1.3}h2{font-size:17px;margin:20px 0 4px}
+p{margin:4px 0}p:empty{display:none}small{font-size:14px;color:var(--sub)}
+button{font:inherit;font-weight:500;color:inherit;min-height:44px;border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--line);padding:6px 12px;cursor:pointer}
+/* 회색 바탕은 누르면 소리가 나는 곳에만 쓴다 */
+:is([data-say],[data-play],[data-mine],[data-try]){background:var(--soft);box-shadow:none}:is([data-say],[data-play],[data-mine],[data-try]):active{background:var(--line)}
+:is(button,textarea,input,summary):focus-visible{outline:3px solid var(--s);outline-offset:2px}
+button:disabled{opacity:.35}
+.go,[aria-pressed=true],nav [aria-current=page]{background:var(--ink);color:var(--bg);font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.s{color:var(--s)}.v{color:var(--v)}.o{color:var(--o)}.c{color:var(--c)}.p{color:var(--p)}.a{color:var(--a)}.t{color:var(--t)}.l,.r{color:var(--l)}.e{color:var(--e)}
+/* 문장을 덩어리로 세우고 바로 아래에 뜻과 성분을 붙인다 */
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px 0;margin:0 -5px;touch-action:pan-y}
+.hero>div{min-height:0;background:none;border-radius:6px;padding:0 5px;text-align:left;line-height:1.3;max-width:100%;font-weight:400}
+.hero b{display:block;font-size:clamp(21px,5.9vw,27px);line-height:1.5;font-weight:700}.hero i{font-style:normal;display:block;font-size:15px;color:var(--ink)}.hero small{display:block;font-size:12px;line-height:1.2;color:inherit}
+.ko{font-size:19px;font-weight:700;line-height:1.4;margin:0}
+/* 발음 줄: 점 하나가 한 박. 길게 끄는 소리는 점이 둘이다. 일본어는 이 점마다 같은 시간을 쓴다 */
+.beat{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;margin:6px 0;padding:5px 10px 4px;background:var(--soft);border-radius:10px;font-weight:400;text-align:left;font-size:18px;line-height:1.2}
+.beat .w{display:flex;gap:1px;max-width:100%;flex-wrap:wrap}.beat .m{display:grid;justify-items:center;align-content:start;min-width:1.15em;white-space:nowrap}.beat .two{min-width:2.3em}.beat .weak{color:var(--sub)}
+.beat .m::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--v);margin-bottom:1px}.beat .two::before{box-shadow:14px 0 var(--v);margin-right:14px}.beat .weak::before{opacity:.4}
+.beat i{font:400 12px/1.15 system-ui,sans-serif;color:var(--sub)}.beat small{font-size:10.5px;line-height:1.2;color:var(--s)}
+.build{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 7px;margin:0 0 .5em}.build>div{display:flex;gap:7px}.build span{display:grid;line-height:1.25}.build small{line-height:1.25}.build i{font-style:normal;color:var(--sub);align-self:center}.build>:last-child b{color:var(--v)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.pick button{min-height:40px;font-size:19px;padding:2px;font-weight:400;position:relative}.join{border-bottom:1px solid var(--line);padding-bottom:.5em}
+#panel{line-height:1.4}#panel .line{padding:.35em 0}#panel .line[data-say]{padding:.35em 12px}#panel .line b{font-size:1.12em}#panel .gloss{font-size:.94em}#panel .line>small{font-size:.86em}#panel p{margin:0 0 .4em}#panel p small{font-size:.875em}#panel p .ko{font-size:1.18em}#panel .word{padding:2px 0;font-size:1em}#panel .word b{display:inline;font-size:1.06em;margin-right:4px}#panel .word button{min-height:38px;font-size:.94em}#panel .word p{margin:0}.how{margin:4px 0}.tabs .set,.set{flex:0 0 auto;min-height:34px;align-self:center;padding:2px 8px;font-size:14px;white-space:nowrap;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px}.tabs button{font-size:15px;white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:14px;width:min(320px,calc(100% - 28px));background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 12px 40px #0006}dialog::backdrop{background:#0005}.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}.rates button{padding:4px}.ex{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:2px}.ex b{margin-right:auto}.ex button{min-height:36px;padding:2px 9px;font-weight:400}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 6px}.tabs button{box-shadow:none;flex:1;min-height:40px;background:none;border-radius:0;color:var(--sub);padding:4px}.tabs [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.act{position:fixed;inset:auto 0 calc(51px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:4px 10px}.act div{max-width:580px;margin:auto;display:flex;gap:6px}.act button{flex:1}.act [data-go]{flex:0 0 52px;font-size:20px;line-height:1}
+.note{position:sticky;bottom:64px;background:var(--bg)}
+.syms{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.syms details{box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;padding:0 14px}.syms details[open]{flex:1 1 100%;padding-bottom:12px}
+.syms summary{min-height:44px;padding:6px 0}.syms summary b{font-size:22px;margin-right:6px}.syms p{margin:0 0 10px}.syms button{margin:0 8px 0 0;font-weight:400}
+.row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.row>*{flex:1 1 auto;padding-inline:4px;font-size:15px}.row.wrap>*{flex:1 1 auto}
+.line{display:block;width:100%;text-align:left;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:6px 0;font-weight:400}
+.line b{font-size:18px;line-height:1.25;display:block;font-weight:600}.gloss{display:block;font-size:15px;white-space:nowrap;line-height:1.4}.line>small{display:block;line-height:1.35}
+.tagged{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 8px}.tagged>span{line-height:1.2}.tagged small{display:block;font-size:11px;color:inherit}
+.line[data-say]{border:0;border-radius:10px;padding:6px 12px;margin:5px 0}
+.word{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 0}
+.word>div{flex:1 1 110px;line-height:1.35}.word p{display:flex;flex-wrap:wrap;gap:6px;margin:0}.word b{font-size:17px;display:block}.word button{font-weight:400;padding:4px 8px;font-size:15px}
+.mine{display:flex;gap:6px;margin-top:4px}.mine button{flex:none}
+textarea{flex:1;height:48px;font:17px/1.4 system-ui,sans-serif;color:inherit;background:none;border:2px solid var(--line);border-radius:10px;padding:9px 10px;resize:vertical}
+summary{padding:10px 0;font-size:17px;font-weight:500;cursor:pointer}
+.key{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.help>details{border-bottom:1px solid var(--line)}.help>details>summary{font-size:18px;font-weight:700;padding:12px 0}.help>details[open]{padding-bottom:16px}.help h3{font-size:17px;margin:18px 0 4px}
+.file{position:relative;display:grid;place-items:center;min-height:44px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line);font-weight:500}.file input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}.file:focus-within{outline:3px solid var(--s)}
+#msg{font-size:14px;line-height:1.35}
+
+.tight{padding-top:5px}.tight .hero{row-gap:2px}.tight .hero b{font-size:20px}.tight .hero i{font-size:14px;line-height:1.2}.tight .hero small{font-size:11px;line-height:1.1}
+.tight .beat{margin:4px 0;font-size:16px;gap:1px 10px;padding:3px 10px 2px}.tight .beat i{font-size:11px}.tight .beat small{font-size:10px}
+.tight .tabs{margin-bottom:4px}.tight .tabs button{min-height:36px}.tight .tabs .set{min-height:30px}.tight #panel{line-height:1.32}.tight .line[data-say]{margin:3px 0}.tight .tagged small{font-size:10px}
+.tight .pick button{min-height:36px;font-size:17px}.tight #panel .word button,.tight .ex button{min-height:34px}.tight textarea{height:40px;min-height:40px;padding:6px 10px}.tight .mine button{min-height:40px}
+[data-swap] .word{border:0;padding:0 0 0 12px}.tight #panel [data-swap] .word button{min-height:30px;padding:2px 8px;font-size:13px}.tiny #panel [data-swap] .word{padding-top:0;padding-bottom:0}.tiny #panel [data-swap] .word button{min-height:26px}.tiny #panel [data-swap] .word b{font-size:14px}.tiny #panel [data-swap] .line{margin:2px 0}.tiny #panel .line[data-say]{padding-top:3px;padding-bottom:3px}.tiny #panel .word{padding-top:2px;padding-bottom:2px}.tiny .hero b{font-size:18px}.tiny .hero i{font-size:13px}.tiny .beat{font-size:15px}.tight .hero b{line-height:1.4}.tiny .hero b{line-height:1.3}.tiny .beat{gap:0 9px}.tiny #panel [data-swap] .line b{line-height:1.05}.tiny #panel [data-swap] .line{padding-bottom:1px}.tiny .tabs button{min-height:32px}.tiny .tagged small{line-height:1.05}.tiny textarea,.tiny .mine button{height:36px;min-height:36px}.tiny .pick{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px}.tiny .pick button{min-height:32px}.tiny #panel p{margin-bottom:.2em}.tiny #panel{line-height:1.27}
+@media(max-width:340px){.tabs button:not(.set){font-size:13px;padding:2px}}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:3px 10px calc(3px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:580px;margin:auto;display:flex;gap:4px}nav button{box-shadow:none;flex:1 1 auto;padding:8px 2px;white-space:nowrap;font-size:16px}
+</style></head><body>
+<main id="app"></main>
+<dialog id="sheet" aria-label="배속과 로마자"></dialog>
+<nav aria-label="메뉴"><div><button id="t-feed">이어서</button><button id="t-words">단어</button><button id="t-all">전체</button><button id="t-anki">Anki</button><button id="t-help">도움말</button></div></nav>
+<script src="data.js?v=1"></script>
+<script src="sounds.js?v=1"></script>
+<script src="anki.js?v=1"></script>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const GAP=[1,2,4,7,15,30,60],LS='kumiki-v1',TABS=['feed','words','all','anki','help'];
+let S={p:{},m:{},c:0,ro:1,rate:1};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch{}
+const SPEED=[.5,.6,.7,.8,.9,1,1.1,1.2];
+S.rate=SPEED.reduce((a,b)=>Math.abs(b-S.rate)<Math.abs(a-S.rate)?b:a,1);
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
+const save=(k,v)=>{S.p[k]={...v,t:Date.now()};local()};
+const known=x=>S.p[x.id]?.s;
+const due=()=>K.filter(x=>known(x)&&S.p[x.id].d<=day());
+let view='feed',list=[],at=0,am='',hide=true;
+// 이어 보기: 하루 몫 없이 하던 데서 이어 간다. feed는 이번에 연 뒤 지나온 카드다. r=다시 보는 카드, open=답을 봤는지, done=대답했는지.
+// 새 카드 두 장마다 다시 볼 카드를 하나 섞는다. S.c를 저장해 두어서 한 번에 한 장씩만 봐도 복습이 빠지지 않는다.
+let feed=[],fi=0;
+const pick=()=>{const seen=new Set(feed.map(f=>f.x)),old=q=>q.sort((a,b)=>S.p[a.id].t-S.p[b.id].t)[0];
+ const d=old(due().filter(x=>!seen.has(x))),n=K.find(x=>!known(x)&&!seen.has(x));
+ if(d&&(S.c>=2||!n))return{x:d,r:true};if(n)return{x:n,r:false};
+ const k=K.filter(known),o=old(k.filter(x=>!seen.has(x)))||old(k.filter(x=>x!=feed.at(-1)?.x));return o?{x:o,r:true}:null};
+const card=()=>view=='card'?{x:list[at],r:false}:feed[fi]||{};
+const step=n=>{if(view=='card'){if(list[at+n]){at+=n;show()}return}if(view!='feed'||fi+n<0)return;
+ if(fi+n==feed.length){S.c=feed[fi]?.r?0:(S.c||0)+1;local();const f=pick();if(!f)return;feed.push(f)}fi+=n;show()};
+
+const say=t=>`data-say="${esc(spoken(t))}"`;
+// 읽기가 여럿이라 음성이 자주 틀리는 한자는 가나로 읽힌다. 나머지는 한자 그대로 주어야 높낮이가 자연스럽다
+const RISK=/^(辛|家|後|何|明日|今日|開|君)$/,spoken=t=>t.replace(RUBY,(_,k,y)=>RISK.test(k)?y:k).replace(/-/g,'');
+const beat=x=>`<button class="beat" id="beat" data-play lang="ja" aria-label="문장 전체 듣기">${morae(x.e).map(w=>`<span class="w">${w.map(a=>`<span class="m${a.n>1?' two':''}${a.mark=='약하게'?' weak':''}">${a.k}${S.ro?`<i lang="en">${a.r}</i>`:''}${a.mark?`<small lang="ko">${a.mark}</small>`:''}</span>`).join('')}</span>`).join('')}</button>`;
+const exs=o=>o.ex.map(([w,t])=>`<button ${say(w)}><span lang="ja">${ruby(w)}</span> <small>${t}</small></button>`).join('');
+const symbol=o=>`<details><summary><b lang="${o.s=='약'?'ko':'ja'}">${o.s}</b>${o.name}</summary><p>${o.how}</p>${exs(o)}</details>`;
+// 이 문장에 나오는 소리만 골라 하나씩 눌러 읽는 법을 본다.
+let sym='';
+const how=(x,c)=>{const o=SOUND.find(o=>o.s==c),here=[...new Set(morae(x.e).flat().filter(o.is).map(a=>a.k))];return`<div class="ex"><b>${o.name} <small>이 문장: <span lang="ja">${here.join('・')}</span></small></b>${exs(o)}</div>${o.how}`};
+const spelling=x=>{const all=morae(x.e).flat(),hard=SOUND.filter(o=>all.some(o.is));
+ if(!hard.some(o=>o.s==sym))sym=hard[0].s;
+ return`<div id="spell"><div class="pick">${hard.map(o=>`<button data-sym="${o.s}" lang="${o.s=='약'?'ko':'ja'}" aria-pressed="${o.s==sym}" aria-label="${o.name}">${o.s}</button>`).join('')}</div>
+ <div class="how" id="how" aria-live="polite">${how(x,sym)}</div></div>`};
+// 배속과 로마자는 자주 바꾸지 않으니 작은 버튼 하나로 모으고, 누르면 팝업으로 연다
+const setBtn=()=>`<button class="set" data-set aria-haspopup="dialog" aria-label="배속과 로마자 바꾸기. 지금 ${S.rate}배">${S.rate}×</button>`;
+const sheet=()=>`<p><b>배속</b></p><div class="rates">${SPEED.map(r=>`<button data-rate="${r}" aria-pressed="${S.rate==r}">${r}×</button>`).join('')}</div><p><b>로마자</b></p><div class="row">${[[1,'보기'],[0,'숨기기']].map(([v,t])=>`<button data-ro="${v}" aria-pressed="${S.ro==v}">${t}</button>`).join('')}</div><div class="row"><button data-try>들어 보기</button><button data-close>닫기</button></div>`;
+const msg='<p role="status" id="msg"></p>';
+const wordRow=(w,h)=>`<div class="word"><div><b lang="ja">${ruby(w.j)}</b> ${h?`<button data-peek="${w.m}">뜻 보기</button>`:`<span>${w.m}</span>`}${w.h?` <small>${w.h}</small>`:''}</div><p><button ${say(w.j)} aria-label="${plain(w.j)} 듣기">${S.ro?`<span lang="en">${romaji(w.j)}</span>`:'듣기'}</button></p></div>`;
+const gloss=y=>y.m.map((t,i)=>`<span class="${y.e[i][0]}">${t}</span>`).join(' / ');
+// 조사는 밑줄로 떼어 보여 준다. 말끝(よ, た)은 서술어 색에 묶어 둔다
+const piece=(c,t)=>{const i=t.lastIndexOf('-');return i>0&&'tsop'.includes(c)&&/^(は|が|も|を|に|で|と|へ|から|まで|でも)、?$/.test(t.slice(i+1))?ruby(t.slice(0,i).replace(/-/g,''))+`<u>${t.slice(i+1).replace('、','')}</u>${t.endsWith('、')?'、':''}`:ruby(t.replace(/-/g,''))};
+const mark=(y,i)=>i==y.e.length-1&&endOf(y.k)!='。'?endOf(y.k):'';
+const tagged=y=>`<span class="tagged">${y.e.map(([c,t],i)=>`<span class="${c}"><b lang="ja">${piece(c,t)}${mark(y,i)}</b><small>${role(c,t)}</small></span>`).join('')}</span>`;
+const line=y=>`<button class="line" ${say(join(y.e,y.k))}>${tagged(y)}<span class="gloss">${gloss(y)}</span><small>${y.k}</small></button>`;
+const ROLES=[['t','화제','~은/는. 지금부터 무엇을 이야기할지 먼저 깔아요.'],['s','주어','~이/가. 새로 알려 주거나 콕 집는 주인공이에요.'],['o','목적어','~을/를. 동작이 훑고 지나가는 대상이에요.'],['p','자리·상대','に, で, から, まで, と. 닿는 점, 무대, 출발점, 끝점, 함께하는 상대예요.'],['a','부사','언제, 얼마나, 어떻게. 빼도 뼈대는 남아요.'],['v','서술어','한다, 어떻다, 무엇이다. 늘 맨 끝에 오고, 과거·부정·말투가 모두 여기에 붙어요.'],['l','잇는 말','~니까, ~지만, ~면. 앞 문장을 뒤 문장에 걸어요.'],['e','감탄·부름','뼈대 밖에서 덧붙는 말이에요.']];
+const swap=(r,i)=>`<div data-swap="${i}"><button class="line" data-show="${i}" aria-expanded="false"><span class="gloss">${gloss(r)}</span><small>${r.k}</small></button></div>`;
+
+const chunks=x=>`<div class="hero" id="hero">${x.e.map(([c,t],i)=>`<div class="${c}"><b lang="ja">${piece(c,t)}${mark(x,i)}</b><i>${i?'/ ':''}${x.m[i]}</i><small>${role(c,t)}</small></div>`).join('')}</div>`;
+// 뜯어보기를 네 칸으로 나눠 한 번에 하나만 편다. 길게 내리지 않고 한 화면에서 옮겨 다니게 하려는 것이다
+let pane=0;
+const PANES=['뜯어보기','소리','대화','응용'];
+const panel=x=>pane==0?`<p><b class="ko">${x.k}</b> <small>${x.w}</small></p>
+<div class="build">${x.b.map(([a,b],i)=>`<div>${i?'<i>→</i>':''}<span><b lang="ja">${ruby(a)}</b><small>${b}</small></span></div>`).join('')}</div>
+<p><b>${ruby(x.x[0])}</b><br>${ruby(x.x[1])}</p><p><b>${ruby(x.gr[0])}</b><br>${ruby(x.gr[1])}</p><div>${x.v.map(w=>wordRow(w)).join('')}</div>`
+:pane==1?spelling(x)
+:pane==2?`${x.d.first?line(x.d)+line(x):line(x)+line(x.d)}<button class="line" ${say(x.y[1])}><small>${x.y[0]}로 바꾸면</small><b lang="ja">${ruby(x.y[1])}</b></button><div>${x.u.map(w=>wordRow(w)).join('')}</div>`
+:`${x.r.map(swap).join('')}<div class="mine"><textarea id="mine" aria-label="내 문장" lang="ja" maxlength="300" placeholder="내 문장을 일본어로">${esc(S.m[x.id]||'')}</textarea><button data-mine>듣기</button></div>`;
+const tabs=x=>`<div class="tabs">${PANES.map((t,i)=>`<button data-pane="${i}" aria-pressed="${pane==i}">${t}</button>`).join('')}${setBtn()}</div><div id="panel">${panel(x)}</div>`;
+const detail=x=>`${beat(x)}${msg}${tabs(x)}`;
+// 도움말은 모두 여기에 모은다. 공부 화면에는 그 문장에 관한 말만 둔다
+const help=()=>`<h1>도움말</h1><div class="help">
+<details><summary>문장 보는 순서</summary><p>1. 맨 위 문장을 왼쪽부터 읽으며 바로 아래 뜻을 붙이세요. 우리말과 순서가 같아서 뒤집을 일이 없어요. 대신 밑줄 친 조사와 맨 끝 서술어를 눈여겨보세요. 두 말이 어긋나는 곳은 거의 거기예요.</p><p>2. 회색 칸을 누르면 거기에 적힌 말이 들려요. 회색이 아닌 곳은 소리가 나지 않아요.</p><p>3. 발음 줄의 점에 맞춰 손가락으로 박자를 치며 따라 말한 뒤, 뜯어보기에서 완전한 뜻과 맞춰 보세요.</p><p>4. ‘응용’에서는 먼저 일본어로 말해 본 뒤 우리말을 눌러 답을 보세요. 스스로 떠올린 말이 오래 남아요.</p><p>5. ‘익혔어요’를 누른 문장은 얼마 뒤 새 문장 사이에 다시 나와요. 잊을 때쯤 떠올려야 기억이 단단해져요.</p></details>
+<details><summary>색과 성분 읽는 법</summary><p>일본어는 우리말처럼 조사가 역할을 알려 줘요. 그 역할마다 색을 달리하고 조사에 밑줄을 그었어요. 편한 말에서는 조사가 빠지기도 하는데, 그때도 색을 보면 역할을 알 수 있어요.</p><div class="key">${ROLES.map(([c,n,d])=>`<b class="${c}">${n}</b><span>${d}</span>`).join('')}</div></details>
+<details><summary>서술어 조립 읽는 법</summary><p>뜯어보기의 화살표 줄은 사전에 나오는 모양에서 이 문장의 말끝까지 한 단계씩 붙여 가는 과정이에요.</p><p>일본어 회화는 서술어 끝에서 거의 다 정해져요. 과거인지, 부탁인지, 추측인지, 얼마나 친한지가 모두 끝에 달리기 때문이에요. 조립 순서를 알면 처음 듣는 긴 말끝도 뒤에서부터 풀 수 있어요.</p></details>
+<details><summary>편한 말과 존댓말</summary><p>문장은 대부분 친한 사이에 쓰는 편한 말이에요. ‘대화’ 칸 아래쪽에 말투를 바꾼 문장이 있어요. 처음 보는 사람이나 가게에서는 존댓말을 쓰세요.</p></details>
+<details><summary>묶음마다 배우는 것</summary>${G.map(([g,d])=>`<p><b>${g}</b><br>${d}</p>`).join('')}</details>
+<details><summary>발음 줄 읽는 법</summary><p><b>빨간 점 하나가 한 박</b>이에요. 일본어는 점마다 같은 시간을 써요. 작은 っ와 ん도 한 박을 꽉 채우고, 길게 끄는 소리는 점이 둘이에요. 우리말에는 이 규칙이 없어서 박자를 놓치기 쉬워요.</p><p><b>길게</b>는 앞 모음을 끌라는 표시, <b>멈춤</b>은 숨을 막고 기다리라는 표시, <b>ㅁ·ㄴ·ㅇ받침과 콧소리</b>는 ん이 실제로 나는 소리예요.</p><p><b>약하게</b>는 모음이 거의 사라지는 곳이에요. 로마자에서도 그 모음을 뺐어요. 말하는 사람과 빠르기에 따라 들리기도 해요.</p><p>말의 높낮이는 표시하지 않았어요. 회색 칸을 눌러 듣고 흉내 내면서 익히세요.</p></details>
+<details><summary>소리 내는 법</summary><p>우리말에 없거나 다르게 나는 소리만 모았어요. 두 말이 있으면 번갈아 들으며 차이를 찾아보세요.</p><div class="syms">${SOUND.map(symbol).join('')}</div></details>
+<details><summary>듣기, 배속, 로마자</summary><p>음성은 기기에 든 것을 써요. 일본어 음성이 없으면 기기의 음성 설정에서 추가할 수 있어요.</p><p>‘1×’라고 적힌 작은 버튼을 누르면 빠르기와 로마자를 고르는 창이 떠요. 1×가 음성의 원래 빠르기예요. 가나가 익숙해지면 로마자를 숨겨 보세요. 눈이 쉬운 쪽으로 먼저 가서 가나가 늘지 않기 때문이에요.</p></details>
+<details><summary>Anki로 가져오기</summary><p>앞면은 우리말과 쓰는 때, 뒷면은 색으로 나눈 일본어 문장, 조립, 표현, 문법, 단어예요. 뒷면이 나오면 일본어로 읽어 줘요.</p><p>1. Anki 탭에서 <b>.apkg</b> 파일을 저장해요.</p><p>2. 저장된 파일을 열어 Anki를 골라요. 안 열리면 Anki의 가져오기에서 골라요.</p><p>3. ‘Kumiki’ 덱이 저절로 생기고 카드가 들어가요.</p><p>문장마다 고정된 번호가 있어서, 다시 가져와도 새 카드가 생기지 않고 하던 복습 일정도 그대로예요. AnkiDroid는 2.17부터 문장을 읽어 줘요.</p></details>
+<details><summary>기록 백업</summary><p>공부 기록과 내 문장은 이 기기 안에만 있어요. 폰을 바꾸거나 브라우저 데이터를 지우기 전에 ‘전체’ 탭 맨 아래에서 백업하세요.</p></details></div><div class="note">${msg}</div>`;
+
+// 직독직해는 한 줄에 다 보여야 순서가 읽힌다. 넘치는 줄만 넘친 비율만큼 글자를 줄인다. 재기와 고치기를 나눠야 목록이 길어도 빠르다
+const fit=()=>{const g=[...app.querySelectorAll('.gloss')];for(const e of g)e.style.cssText='';squeeze();g.map(e=>[e,e.clientWidth/e.scrollWidth]).forEach(([e,r])=>{if(r<1){const z=Math.floor(parseFloat(getComputedStyle(e).fontSize)*r*10-1)/10;e.style.cssText=z<10.5?'font-size:12px;white-space:normal':`font-size:${z}px`}});if(over())squeeze()};// 두 줄이 된 직독직해 때문에 다시 넘치면 한 번 더 줄인다
+// 화면을 넘칠 때만 한 단계씩 줄인다. 아래 칸의 글자를 먼저 줄이고, 그래도 넘치면 위쪽 문장과 여백까지 촘촘하게(tight) 한다
+const over=()=>document.documentElement.scrollHeight>innerHeight;
+const squeeze=()=>{const p=$('panel');app.className='';if(!p)return;p.style.fontSize='';for(const[z,c]of[[15,''],[14,''],[14,'tight'],[13,'tight'],[13,'tight tiny'],[12,'tight tiny']]){if(!over())break;p.style.fontSize=z+'px';app.className=c}};
+const nav=()=>{for(const v of TABS){const b=$('t-'+v);v==view||(view=='card'&&v=='all')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}};
+const learned=()=>{const m=new Map();for(const x of K)if(known(x))for(const w of[...x.v,...x.u,...x.q])m.set(w.j,w);return[...m.values()].reverse()};
+const cur=()=>card().x,secret=()=>{const f=card();return!!f.r&&!f.done&&!f.open};// secret: 아직 답을 보지 않은 복습
+const draw=()=>{nav();
+ if(view=='feed'||view=='card'){const f=card(),x=f.x,ask=f.r&&!f.done,ear=ask&&S.p[x.id].b%2==1;// 말하기와 듣기를 번갈아 묻는다
+  app.innerHTML=(secret()?`<h1>${ear?'듣고 뜻 맞히기':'일본어로 말하기'}</h1>${ear?'':`<p class="ko" style="font-size:26px;margin-top:12px">${x.k}</p><p><small>${x.w}</small></p>`}${ear?`<div class="row"><button data-play>듣기</button>${setBtn()}</div>`:''}${msg}`:chunks(x)+detail(x))
+  +`<div class="act"><div><button data-go="-1" aria-label="이전" ${(view=='card'?at:fi)?'':'disabled'}>‹</button>${secret()?'<button class="go" data-open>답 보기</button>':ask?'<button data-ans="0">몰랐어요</button><button class="go" data-ans="1">기억났어요</button>':f.r?'':known(x)?'<button data-undo>익힘 취소</button>':'<button class="go" data-learn>익혔어요</button>'}<button data-go="1" aria-label="다음" ${f.r?'style="margin-left:auto"':''} ${view=='feed'||at<list.length-1?'':'disabled'}>›</button></div></div>`}
+ else if(view=='words'){const w=learned();app.innerHTML=`<div class="top"><h1>배운 단어</h1>${w.length?`<button data-hide aria-pressed="${hide}" style="margin-left:auto">뜻 가리기</button>${setBtn()}`:''}</div>${w.length?msg+w.map(y=>wordRow(y,hide)).join(''):`<p>‘이어서’에서 문장을 익히면 그 문장의 단어가 여기에 모여요.</p>`}`}
+ else if(view=='anki'){const n=K.filter(known).length;app.innerHTML=`<h1>Anki로 보내기</h1>
+<div class="row wrap"><button class="go" data-anki="known" ${n?'':'disabled'}>익힌 ${n}문장 저장</button><button data-anki="all">전체 ${K.length}문장 저장</button></div><p role="status" id="am">${am}</p>`}
+ else if(view=='help')app.innerHTML=help();
+ else app.innerHTML=`<h1>전체 문장</h1>`+G.map(([g])=>`<h2>${g}</h2>${K.filter(x=>x.g==g).map(x=>`<button class="line" data-k="${x.id}">${tagged(x)}<span class="gloss">${gloss(x)}</span><small>${x.k}${known(x)?' ✓':''}</small></button>`).join('')}`).join('')+`<h2>기록 백업</h2><div class="row"><button data-backup>백업 저장</button><label class="file">백업 불러오기<input type="file" id="restore" accept=".json,application/json"></label></div><p role="status" id="am">${am}</p>`};
+const show=()=>{stopAll();draw();fit();scrollTo(0,0)};
+const go=step;
+const tell=t=>{const m=$('msg');if(m)m.textContent=t};
+
+// 듣기: 기기에 든 음성 합성. 아이폰에는 장난감 음성도 섞여 있어 좋은 음성부터 고른다
+const TTS=window.speechSynthesis;TTS?.getVoices();
+const GOOD=/natural|premium|enhanced|google/i,OKAY=/kyoko|otoya|o-ren|hattori|nanami|keita|ayumi|haruka|ichiro|sayaka/i,TOY=/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+const voice=offline=>TTS.getVoices().filter(v=>/^ja/i.test(v.lang)&&(!offline||v.localService)).map(v=>[v,(GOOD.test(v.name)?3:OKAY.test(v.name)?2:0)-(TOY.test(v.name)?5:0)]).sort((a,b)=>b[1]-a[1])[0]?.[0];
+let utter=null;
+const stopAll=()=>TTS?.cancel();
+const speak=(t,offline=!navigator.onLine)=>{stopAll();tell('');
+ if(!TTS)return tell('이 브라우저는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 보세요.');
+ const u=utter=new SpeechSynthesisUtterance(t),v=voice(offline);u.lang='ja-JP';u.rate=S.rate;if(v)u.voice=v;
+ else if(TTS.getVoices().length)tell('이 기기에 일본어 음성이 없어요. 추가하는 법은 도움말에 있어요.');
+ u.onerror=e=>{if(/cancel|interrupt/.test(e.error)||utter!=u)return;if(v&&!v.localService&&!offline)return speak(t,true);tell('소리를 내지 못했어요. 기기의 일본어 음성을 확인해 주세요.')};
+ TTS.speak(u)};
+
+// 파일 내보내기: 아이폰은 공유 창, 나머지는 바로 내려받기
+const saveFile=async(name,data,type)=>{const file=new File([data],name,{type});
+ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+const load=u=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=()=>{t.remove();no(Error(u))};document.head.append(t)});
+let parts=null;// 1MB쯤 되는 부품이라 Anki 탭을 처음 열 때만 읽는다
+const ready=()=>parts??=(async()=>{await Promise.all([window.initSqlJs||load('vendor/sql-wasm.js'),window.JSZip||load('vendor/jszip.min.js')]);return initSqlJs({locateFile:f=>'vendor/'+f})})().catch(e=>{parts=null;throw e});
+const note=t=>{am=t;const e=$('am');if(e)e.textContent=t};
+const saveAnki=async xs=>{try{note('만드는 중이에요…');const d=await makeApkg(xs,await ready(),JSZip);await saveFile('Kumiki-'+day()+'.apkg',d,'application/octet-stream');note(xs.length+'문장이 든 파일을 만들었어요. 열어서 Anki로 가져오세요.')}
+ catch(e){note(e?.name=='AbortError'?'저장을 취소했어요.':e?.name=='NotAllowedError'?'준비됐어요. 버튼을 한 번 더 눌러 주세요.':'만들지 못했어요. 인터넷에 연결한 뒤 다시 눌러 주세요.')}};
+const D=/^(\d{4}-\d\d-\d\d)?$/;
+const restore=async file=>{try{const o=JSON.parse(await file.text());if(o?.app!='kumiki'||!o.p||typeof o.p!='object')throw 0;let n=0;
+ for(const[k,b]of Object.entries(o.p)){if(!Object.hasOwn(by,k)||!b||!D.test(b.s)||!D.test(b.d))continue;const a=S.p[k];if(!a||+b.t>a.t){S.p[k]={s:b.s,d:b.d,b:Math.max(0,Math.min(6,+b.b|0)),t:+b.t||0};n++}}
+ for(const[k,t]of Object.entries(o.m||{}))if(Object.hasOwn(by,k)&&typeof t=='string'&&!S.m[k]){S.m[k]=t.slice(0,300);n++}
+ local();draw();fit();note(n?'기록을 불러왔어요.':'이미 최신 기록이에요.')}catch{note('이 파일은 Kumiki 백업이 아니에요.')}};
+app.addEventListener('change',e=>{if(e.target.id=='restore'&&e.target.files[0])restore(e.target.files[0])});
+app.addEventListener('input',e=>{if(e.target.id=='mine'){const x=cur(),t=e.target.value;if(t.trim())S.m[x.id]=t;else delete S.m[x.id];local()}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.say)speak(d.say);
+ else if('play'in d)speak(spoken(join(cur().e,cur().k)));
+ else if('set'in d){$('sheet').innerHTML=sheet();$('sheet').showModal()}
+ else if(d.pane){pane=+d.pane;for(const y of app.querySelectorAll('[data-pane]'))y.setAttribute('aria-pressed',y==b);$('panel').innerHTML=panel(cur());fit()}
+ else if(d.sym){sym=d.sym;for(const y of app.querySelectorAll('[data-sym]'))y.setAttribute('aria-pressed',y==b);$('how').innerHTML=how(cur(),sym);squeeze()}
+ else if(d.show){const r=cur().r[d.show],box=b.parentElement;box.innerHTML=line(r)+wordRow(cur().q[d.show]);fit();box.firstChild.focus()}
+ else if('mine'in d){const t=$('mine').value.trim();t?speak(t):$('mine').focus()}
+ else if(d.peek){const s=document.createElement('span');s.textContent=d.peek;b.replaceWith(s)}
+ else if('hide'in d){hide=!hide;draw()}
+ else if('backup'in d)saveFile('Kumiki-backup-'+day()+'.json',JSON.stringify({app:'kumiki',...S}),'application/json').then(()=>note('백업 파일을 만들었어요.')).catch(()=>note('저장을 취소했어요.'));
+ else if(d.anki)saveAnki(d.anki=='all'?K:K.filter(known));
+ else if('learn'in d){save(cur().id,{s:day(),d:day(1),b:0});view=='feed'||at<list.length-1?go(1):(draw(),fit())}
+ else if('undo'in d){save(cur().id,{s:'',d:'',b:0});draw();fit()}
+ else if('go'in d)go(+d.go);
+ else if('open'in d){card().open=true;pane=0;show()}
+ else if('ans'in d){const f=card(),x=f.x,p=S.p[x.id],ok=d.ans=='1',early=p.d>day(),n=!ok?0:early?p.b:Math.min(p.b+1,6);// 때가 안 된 것을 미리 맞힌 것은 간격에 넣지 않는다
+  save(x.id,{s:p.s,d:ok&&early?p.d:day(GAP[n]),b:n});f.done=true;go(1)}
+ else if(d.k){list=K;at=K.indexOf(by[d.k]);view='card';show()}});
+// 고른 뒤 ‘들어 보기’로 비교할 수 있게 닫을 때까지 열어 둔다. 바깥을 눌러도 닫힌다
+$('sheet').addEventListener('click',e=>{const box=$('sheet'),b=e.target.closest('button'),d=b?.dataset;if(e.target==box||d&&'close'in d)return box.close();if(!b)return;
+ if('try'in d){const x=view=='feed'||view=='card'?cur():0;return speak(x?spoken(join(x.e,x.k)):spoken(learned()[0]?.j||'こんにちは'))}
+ stopAll();if(d.ro){S.ro=+d.ro;draw();fit()}else{S.rate=+d.rate;app.querySelector('[data-set]').outerHTML=setBtn()}local();box.innerHTML=sheet();box.querySelector(d.ro?`[data-ro="${d.ro}"]`:`[data-rate="${d.rate}"]`).focus();});
+for(const v of TABS)$('t-'+v).onclick=()=>{view=v;am='';if(v=='anki')ready().catch(()=>{});show()};
+addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});
+let sx=null,sy=0;
+app.addEventListener('touchstart',e=>{const o=e.target.closest('.hero');sx=o?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+app.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],x=t.clientX-sx;if(Math.abs(x)>45&&Math.abs(x)>Math.abs(t.clientY-sy))go(x<0?1:-1);sx=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+feed=[pick()];draw();fit();addEventListener('resize',fit);document.fonts?.ready.then(fit);
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
