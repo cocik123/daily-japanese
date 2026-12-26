@@ -2,7 +2,7 @@
 // 화면(index.html)은 새것을 먼저 받고(network-first), 1.5초 안에 안 오면 저장본을 쓴다(지하철처럼 신호가 약할 때 대비).
 // ?v= 번호가 붙은 파일은 번호가 같으면 내용도 같으니, 저장본이 있으면 바로 쓴다(cache-first).
 // 고칠 때마다 이 번호와 index.html의 ?v= 번호를 함께 올린다. 다르면 node check.js가 알려 준다.
-const N = 8, V = `kumiki-v${N}`;
+const N = 9, V = `kumiki-v${N}`;
 // Anki 파일을 만드는 부품(0.8MB)은 거의 바뀌지 않아 따로 저장한다. 새 판이 나와도 다시 받지 않는다. 부품을 바꾸면 이 번호를 올린다
 const LIB = "kumiki-vendor-1", PARTS = ["./vendor/sql-wasm.js", "./vendor/sql-wasm.wasm", "./vendor/jszip.min.js"];
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png",
